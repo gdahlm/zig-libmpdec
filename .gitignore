@@ -1,0 +1,8 @@
+.zig-cache/
+zig-out/bin/zig_libmpdec
+
+# Fuzz corpora (generated during fuzzing)
+fuzz-corpora/
+
+# Build artifacts
+zig-out/
