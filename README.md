@@ -35,7 +35,7 @@ They were included here so some friends could mess around with them, just dont r
 #### Option 1: Git URL (recommended)
 
 ```sh
-zig fetch --save https://github.com/gdahlm/zig-libmpdec.git
+zig fetch --save git+https://github.com/gdahlm/zig-libmpdec.git
 ```
 
 This adds the dependency to your `build.zig.zon`. Then wire it up in your `build.zig`:
