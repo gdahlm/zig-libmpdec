@@ -109,29 +109,32 @@ zig build run
 const std = @import("std");
 const libmpdec = @import("zig_libmpdec");
 
-pub fn main() !void {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-    const arena = std.heap.ArenaAllocator.init(gpa.allocator());
+/// Helper: format a decimal and return an owned string.
+fn fmt(allocator: std.mem.Allocator, d: *const libmpdec.Decimal) ![]u8 {
+    return d.format(allocator);
+}
+
+pub fn main(init: std.process.Init) !void {
+    const arena = init.arena;
     defer arena.deinit();
+    const allocator = arena.allocator();
 
     // Create a decimal context with 28 digits of precision
     var ctx = libmpdec.Context.init(28);
 
     // Parse decimal strings
-    var a = try libmpdec.Decimal.parse(arena.allocator(), "1.23456789");
+    var a = try libmpdec.Decimal.parse(allocator, "1.23456789");
     defer a.deinit();
 
-    var b = try libmpdec.Decimal.parse(arena.allocator(), "9.87654321");
+    var b = try libmpdec.Decimal.parse(allocator, "9.87654321");
     defer b.deinit();
 
     // Perform arithmetic
-    const sum = libmpdec.decAdd(&ctx, &a, &b);
+    var sum = try libmpdec.decAdd(&ctx, &a, &b);
     defer sum.deinit();
 
     // Format the result
-    var buf: [64]u8 = undefined;
-    const s = sum.format(buf[0..], .{}) catch "error";
-    std.debug.print("{s}\n", .{s});
+    std.debug.print("{s}\n", .{try fmt(allocator, &sum)});
     // Output: 11.11111110
 }
 ```
